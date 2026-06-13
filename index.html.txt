@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLBB ULTRA PRO V5</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,sans-serif;
+    background:radial-gradient(circle at top,#0b1220,#05060a);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color:white;
+}
+
+.container{
+    width:92%;
+    max-width:450px;
+    background:rgba(10,12,20,.92);
+    border:1px solid rgba(0,255,200,.2);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 0 30px rgba(0,255,200,.12);
+}
+
+h1{
+    text-align:center;
+    font-size:22px;
+    color:#00ffd5;
+}
+
+.subtitle{
+    text-align:center;
+    font-size:12px;
+    opacity:.7;
+    margin-bottom:15px;
+}
+
+.stats{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.box{
+    flex:1;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(0,255,200,.15);
+    border-radius:12px;
+    padding:10px;
+    text-align:center;
+}
+
+.box p{
+    margin:5px 0 0;
+    font-size:16px;
+    color:#00ffd5;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:10px;
+    border:none;
+    background:#0b0f1a;
+    color:white;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#gen{background:#00ffd5;color:#000;}
+#reset{background:#1a1f2e;color:white;}
+#download{background:linear-gradient(135deg,#00ffd5,#00aaff);display:none;}
+
+#status{
+    text-align:center;
+    margin-top:10px;
+    font-size:13px;
+    color:#00ffd5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔥 MLBB ULTRA PRO V5</h1>
+<div class="subtitle">NO DUPLICATE ULTRA SYSTEM</div>
+
+<div class="stats">
+    <div class="box">
+        <div>Total Generated</div>
+        <p id="total">0</p>
+    </div>
+    <div class="box">
+        <div>Unique Users</div>
+        <p id="unique">0</p>
+    </div>
+</div>
+
+<input type="number" id="count" value="100">
+
+<button id="gen" onclick="generate()">⚡ GENERATE</button>
+<button id="reset" onclick="resetAll()">RESET</button>
+
+<div id="status"></div>
+<button id="download">DOWNLOAD</button>
+
+</div>
+
+<script>
+
+// 🌏 Expanded name pool (PH + ID + MY)
+const names = [
+"Juan","Jose","Mark","Miguel","Paolo","Carlo","Rafael","Gabriel","Joshua",
+"Budi","Agus","Rizky","Fajar","Dimas","Reza","Yusuf","Hendra","Putra",
+"Aiman","Hakim","Farid","Iqbal","Amir","Daniel","Faiz","Syafiq","Adam"
+];
+
+// 📦 GLOBAL MEMORY (NO DUPLICATE EVER IN THIS BROWSER)
+let used = new Set(JSON.parse(localStorage.getItem("v5_used") || "[]"));
+
+let total = parseInt(localStorage.getItem("v5_total") || "0");
+
+let fileURL = null;
+
+// 🎲 random helper
+function rand(min,max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+// 🔐 ultra unique generator
+function makeUser(){
+    let name = names[rand(0,names.length-1)];
+    return name + rand(1000,99999) + Date.now().toString().slice(-4);
+}
+
+// 💾 save memory
+function save(){
+    localStorage.setItem("v5_used", JSON.stringify([...used]));
+    localStorage.setItem("v5_total", total);
+}
+
+// 📊 update UI
+function update(){
+    document.getElementById("total").innerText = total;
+    document.getElementById("unique").innerText = used.size;
+}
+
+// 🚀 generate (optimized for 5K)
+function generate(){
+
+    let count = parseInt(document.getElementById("count").value);
+
+    let result = [];
+    let attempts = 0;
+
+    while(result.length < count && attempts < count * 50){
+
+        attempts++;
+
+        let user = makeUser();
+
+        if(!used.has(user)){
+            used.add(user);
+            result.push(user + ":" + user);
+        }
+    }
+
+    total += result.length;
+
+    save();
+    update();
+
+    let blob = new Blob([result.join("\n")], {type:"text/plain"});
+
+    if(fileURL) URL.revokeObjectURL(fileURL);
+    fileURL = URL.createObjectURL(blob);
+
+    let dl = document.getElementById("download");
+    dl.style.display = "block";
+
+    dl.onclick = () => {
+        let a = document.createElement("a");
+        a.href = fileURL;
+        a.download = "MLBB_ULTRA_PRO_V5.txt";
+        a.click();
+    };
+
+    document.getElementById("status").innerText =
+    `Generated ${result.length} UNIQUE accounts`;
+}
+
+// 🔄 reset system
+function resetAll(){
+    used.clear();
+    total = 0;
+    localStorage.clear();
+    update();
+    document.getElementById("status").innerText = "";
+    document.getElementById("download").style.display = "none";
+}
+
+// init
+update();
+
+</script>
+
+</body>
+</html>
